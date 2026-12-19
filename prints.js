@@ -1,18 +1,18 @@
-// Prints for sale. `photo` is the photo number (images/full/NNN.jpg); its title comes from photos.js.
-// PRINT_SIZES applies to every print. US shipping is charged separately per size.
-// Prices set to ~1/3 of the cost-based estimate below at the owner's request.
-// Pricing basis (Dec 2026): archival lab print + rigid mailer/flat box + USPS Ground Advantage.
-//   5x7   ~ $3 print + $7 pack/ship          -> $25
-//   8x10  ~ $5-25 print + $9 pack/ship       -> $40
-//   11x14 ~ $11-35 print + $13 pack/ship     -> $65
-//   13x19 ~ $20-50 print + $17 pack/ship     -> $95
+// Print prices. US shipping is free: it is folded into the price.
+// Each price leaves at least $10 to donate to cancer research after the lab print,
+// packaging + USPS Ground Advantage, and ~3% card fees:
+//   5x7    $22 = ~$3 print  + ~$7 ship  + fees -> ~$11 donated
+//   8x10   $27 = ~$5 print  + ~$9 ship  + fees -> ~$12 donated
+//   11x14  $38 = ~$11 print + ~$13 ship + fees -> ~$13 donated
+//   13x19  $52 = ~$20 print + ~$17 ship + fees -> ~$13 donated
 // SIGNED_UPCHARGE is added when the buyer picks "Signed".
+// shipping: 0 shows "Free US shipping". Set a number to charge shipping separately.
 // Optional checkoutUrl per size: { unsigned: "https://buy.stripe.com/...", signed: "https://buy.stripe.com/..." }
 window.PRINT_SIZES = [
-  { label: '5×7"',   price: 8,  shipping: 7 },
-  { label: '8×10"',  price: 13, shipping: 9 },
-  { label: '11×14"', price: 22, shipping: 13 },
-  { label: '13×19"', price: 32, shipping: 17 }
+  { label: '5×7"',   price: 22, shipping: 0 },
+  { label: '8×10"',  price: 27, shipping: 0 },
+  { label: '11×14"', price: 38, shipping: 0 },
+  { label: '13×19"', price: 52, shipping: 0 }
 ];
 window.SIGNED_UPCHARGE = 3;
 

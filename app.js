@@ -3,6 +3,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PHOTOS = window.PHOTOS || [];
   const pad3 = n => String(n).padStart(3, "0");
+  const shipText = s => s.shipping ? "+ $" + s.shipping + " shipping" : "Free US shipping";
   const byNo = no => PHOTOS.find(p => p.src.endsWith("/" + no + ".jpg"));
 
   /* ---------------- The wall (home page) ---------------- */
@@ -246,7 +247,7 @@
     const signed = order.querySelector('input[name="lbg"]:checked').value === "1";
     const title = "photo " + shown[lbIndex].src.match(/(\d+)\.jpg$/)[1];
     order.querySelector(".total").textContent = "$" + (s.price + (signed ? up : 0));
-    order.querySelector(".ship").textContent = "+ $" + s.shipping + " shipping";
+    order.querySelector(".ship").textContent = shipText(s);
     const subj = "Print order: " + title + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
     order.querySelector(".btn").href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
   }
@@ -306,7 +307,7 @@
         el.textContent = isV(p) ? a + "×" + b + '"' : b + "×" + a + '"';
       });
       $("#pr-total").textContent = "$" + (s.price + (signed ? up : 0));
-      $("#pr-ship").textContent = "+ $" + s.shipping + " shipping";
+      $("#pr-ship").textContent = shipText(s);
       const btn = $("#pr-order");
       if (s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"]) btn.href = s.checkoutUrl[signed ? "signed" : "unsigned"];
       else btn.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent("Print order: photo " + current() + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")");
@@ -387,7 +388,7 @@
       const signed = $('#b-sign input:checked').value === "1";
       const total = ps.length * (s.price + (signed ? up : 0));
       $("#b-total").textContent = "$" + total;
-      $("#b-ship").textContent = ps.length ? "+ $" + s.shipping + " shipping" : "";
+      $("#b-ship").textContent = ps.length ? shipText(s) : "";
       const subj = "Set order: photos " + B.photos.join(", ") + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
       const btn = $("#b-order");
       btn.href = ps.length ? "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj) : "#";
