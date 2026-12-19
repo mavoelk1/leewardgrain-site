@@ -266,50 +266,72 @@
     });
   }
 
-  /* ---------------- Prints catalog ---------------- */
+  /* ---------------- Prints: pick your photograph ---------------- */
   const catalog = $("#catalog");
-  if (catalog && window.PRINTS) {
+  if (catalog && window.PRINT_SIZES) {
     const sizes = window.PRINT_SIZES, up = window.SIGNED_UPCHARGE || 0;
-    window.PRINTS.forEach((pr, k) => {
-      const ph = byNo(pr.photo) || {};
-      const title = ph.caption || pr.photo;
-      const lot = document.createElement("article");
-      lot.className = "lot";
-      const name = "p" + k;
-      lot.innerHTML =
-        '<div class="strip still lot-film"><div class="mat"><img src="' + ph.src + '" width="' + ph.w + '" height="' + ph.h + '" loading="lazy" alt="' + title + '"></div></div>' +
+    const noOf = p => p.src.match(/(\d+)\.jpg$/)[1];
+    const isV = p => p.h > p.w;
+    const pick = { orient: "h", cat: "All", h: "006", v: "047" };
+    catalog.innerHTML =
+      '<article class="lot">' +
+        '<div class="strip still lot-film"><div class="mat"><img id="pr-img" alt=""></div></div>' +
         '<div class="lot-info">' +
-          '<span class="no small edge-label">LG 400 &#9656; ' + String(k + 1).padStart(2, "0") + 'A</span>' +
-          
-          '<p class="edition small">' + pr.edition + ' · Archival paper · Uncropped</p>' +
-          '<div class="field"><span class="small">Size</span><div class="sizes">' +
-            sizes.map((s, j) => '<label><input type="radio" name="' + name + 's" value="' + j + '"' + (j === 1 ? " checked" : "") + '><span>' + s.label + '</span></label>').join("") +
+          '<span class="no small edge-label" id="pr-no"></span>' +
+          '<p class="edition small">Archival paper · Uncropped · Hand-developed film</p>' +
+          '<div class="field"><span class="small">Size</span><div class="sizes" id="pr-size">' +
+            sizes.map((s, j) => '<label><input type="radio" name="prs" value="' + j + '"' + (j === 1 ? " checked" : "") + '><span>' + s.label + '</span></label>').join("") +
           '</div></div>' +
           '<div class="field"><span class="small">Finish</span><div class="sign">' +
-            '<label><input type="radio" name="' + name + 'g" value="0" checked><span>Unsigned</span></label>' +
-            '<label><input type="radio" name="' + name + 'g" value="1"><span>Signed +$' + up + '</span></label>' +
+            '<label><input type="radio" name="prg" value="0" checked><span>Unsigned</span></label>' +
+            '<label><input type="radio" name="prg" value="1"><span>Signed +$' + up + '</span></label>' +
           '</div></div>' +
-          '<div class="buy"><span class="total"></span><span class="ship small"></span><a class="btn" href="#">Order print</a></div>' +
+          '<div class="buy"><span class="total" id="pr-total"></span><span class="ship small" id="pr-ship"></span><a class="btn" id="pr-order" href="#">Order print</a></div>' +
           '<p class="small give-note">&#9829; All profits are donated to cancer research.</p>' +
-        '</div>';
-      catalog.appendChild(lot);
-      const update = () => {
-        const j = +lot.querySelector('input[name="' + name + 's"]:checked').value;
-        const signed = lot.querySelector('input[name="' + name + 'g"]:checked').value === "1";
-        const s = sizes[j];
-        lot.querySelector(".total").textContent = "$" + (s.price + (signed ? up : 0));
-        lot.querySelector(".ship").textContent = "+ $" + s.shipping + " shipping";
-        const btn = lot.querySelector(".btn");
-        if (s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"]) {
-          btn.href = s.checkoutUrl[signed ? "signed" : "unsigned"];
-        } else {
-          const subj = "Print order: photo " + pr.photo + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
-          btn.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
-        }
-      };
-      lot.addEventListener("change", update);
+        '</div>' +
+      '</article>';
+    const grid = $("#pr-grid"), filt = $("#pr-filters");
+    function current() { return pick[pick.orient]; }
+    function update() {
+      const p = byNo(current());
+      const img = $("#pr-img");
+      img.src = p.src; img.width = p.w; img.height = p.h;
+      catalog.querySelector(".lot").classList.toggle("vertical", isV(p));
+      $("#pr-no").innerHTML = "LG 400 &#9656; " + current() + "A &nbsp;·&nbsp; " + (isV(p) ? "Vertical" : "Horizontal");
+      const s = sizes[+catalog.querySelector('input[name="prs"]:checked').value];
+      const signed = catalog.querySelector('input[name="prg"]:checked').value === "1";
+      // Sizes read as portrait for vertical photos.
+      catalog.querySelectorAll("#pr-size span").forEach((el, j) => {
+        const [a, b] = sizes[j].label.replace(/"/g, "").split("×");
+        el.textContent = isV(p) ? a + "×" + b + '"' : b + "×" + a + '"';
+      });
+      $("#pr-total").textContent = "$" + (s.price + (signed ? up : 0));
+      $("#pr-ship").textContent = "+ $" + s.shipping + " shipping";
+      const btn = $("#pr-order");
+      if (s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"]) btn.href = s.checkoutUrl[signed ? "signed" : "unsigned"];
+      else btn.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent("Print order: photo " + current() + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")");
+      grid.querySelectorAll(".b-item").forEach(el => {
+        el.hidden = el.dataset.o !== pick.orient || (pick.cat !== "All" && el.dataset.cat !== pick.cat);
+        el.classList.toggle("picked", el.dataset.no === current());
+      });
+    }
+    grid.innerHTML = PHOTOS.map(p => '<button class="b-item' + (isV(p) ? " tall" : "") + '" data-no="' + noOf(p) + '" data-o="' + (isV(p) ? "v" : "h") + '" data-cat="' + p.category + '"><img src="' + p.thumb + '" alt="' + p.caption + '" loading="lazy"><b></b></button>').join("");
+    filt.innerHTML = ["All", ...(window.CATEGORY_ORDER || [])].map(c => '<button class="chip' + (c === "All" ? " active" : "") + '" data-c="' + c + '">' + c + '</button>').join("");
+    filt.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      pick.cat = b.dataset.c;
+      filt.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
       update();
     });
+    grid.addEventListener("click", e => {
+      const el = e.target.closest(".b-item"); if (!el) return;
+      pick[pick.orient] = el.dataset.no;
+      update();
+      if (catalog.getBoundingClientRect().bottom < 120 || window.innerWidth < 900) catalog.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    $("#pr-orient").addEventListener("change", e => { pick.orient = e.target.value; update(); });
+    catalog.addEventListener("change", update);
+    update();
   }
 
   /* ---------------- Sets, hung in a room ---------------- */

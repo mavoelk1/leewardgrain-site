@@ -25,10 +25,21 @@
   <main>
     <section class="page-head">
       <h1>Prints</h1>
-      <p>Archival prints, shown full frame and never cropped. Up to 13×19", signed for $3 more, with US shipping from $7. <span class="give">Every dollar of profit is donated to cancer research.</span></p>
+      <p>Choose a horizontal or vertical composition, pick the exact photograph, then choose its size. Every print is full frame and never cropped. Up to 13×19", signed for $3 more, with US shipping from $7. <span class="give">Every dollar of profit is donated to cancer research.</span></p>
     </section>
     <div class="sprockets" aria-hidden="true"></div>
+    <div class="orient-bar">
+      <div class="sign orient" id="pr-orient" aria-label="Composition">
+        <label><input type="radio" name="pro" value="h" checked><span>Horizontal</span></label>
+        <label><input type="radio" name="pro" value="v"><span>Vertical</span></label>
+      </div>
+    </div>
     <div class="catalog" id="catalog"></div>
+    <section class="pr-picker b-picker" aria-label="Choose your photograph">
+      <div class="set-head"><span class="small edge-label">Contact sheet</span><h2>Choose your photograph</h2></div>
+      <div class="filters small" id="pr-filters"></div>
+      <div class="b-grid" id="pr-grid"></div>
+    </section>
   </main>
 
   <footer class="footer small">
