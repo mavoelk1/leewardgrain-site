@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="reel-page">
+<body class="reel-page" data-frame="black">
   <header class="topbar">
     <a href="/" class="logo">Leeward<i>.</i>grain</a>
     <nav>
@@ -25,7 +25,7 @@
   <main>
     <section class="page-head">
       <h1>Sets</h1>
-      <p>Photographs that belong together, framed, matted and hung the way they might live in your home.</p>
+      <p>Pick your own photographs and see them framed, matted and hung in a room, or start from one of the sets below.</p>
     </section>
     <div class="sprockets" aria-hidden="true"></div>
     <div class="finish small" aria-label="Frame finish">
@@ -34,7 +34,31 @@
       <button data-frame="oak">Oak</button>
       <button data-frame="white">White</button>
     </div>
-    <div class="sets" id="sets" data-frame="black"></div>
+    <section class="builder" id="builder" aria-label="Build your own set">
+      <div class="set-head"><span class="small edge-label" id="b-count">Your set &#9656; 0 / 5 prints</span><h2>Build your own set</h2></div>
+      <div class="strip still"><div class="room" id="b-room"></div></div>
+      <div class="b-controls">
+        <div class="field"><span class="small">Room</span><div class="sign" id="b-kind">
+          <label><input type="radio" name="bk" value="sofa" checked><span>Sofa</span></label>
+          <label><input type="radio" name="bk" value="sideboard"><span>Sideboard</span></label>
+          <label><input type="radio" name="bk" value="armchair"><span>Armchair</span></label>
+        </div></div>
+        <div class="field"><span class="small">Wall</span><div class="swatches" id="b-wall"></div></div>
+        <div class="field"><span class="small">Print size</span><div class="sizes" id="b-size"></div></div>
+        <div class="field"><span class="small">Finish</span><div class="sign" id="b-sign">
+          <label><input type="radio" name="bg" value="0" checked><span>Unsigned</span></label>
+          <label><input type="radio" name="bg" value="1"><span>Signed</span></label>
+        </div></div>
+        <div class="buy"><span class="total" id="b-total">$0</span><span class="ship small" id="b-ship"></span><button class="b-clear small" id="b-clear">Clear</button><a class="btn" id="b-order" href="#">Order this set</a></div>
+      </div>
+      <div class="b-picker">
+        <div class="filters small" id="b-filters"></div>
+        <p class="small b-hint">Tap photos to add them to your wall (up to 5). The first one you pick hangs in the middle.</p>
+        <div class="b-grid" id="b-grid"></div>
+      </div>
+    </section>
+
+    <div class="sets" id="sets"></div>
   </main>
 
   <footer class="footer small">

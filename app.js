@@ -336,6 +336,78 @@
       }
       return ps.map(p => frameHTML(p, 20)).join("");  // row
     };
+    const layoutFor = n => n >= 5 ? "salon" : n === 4 ? "grid" : "row";
+    const rowH = n => n === 1 ? 30 : n === 2 ? 24 : 20;
+    const roomHTML = (kind, wall, fabric, ps) =>
+      '<div class="hang ' + layoutFor(ps.length) + '">' + (ps.length ? hang(layoutFor(ps.length), ps) : '<p class="b-empty small">Pick photos below to hang them here</p>') + '</div>' +
+      (window.roomSVG ? window.roomSVG(kind, wall, fabric) : '');
+
+    /* Build your own set */
+    const B = { kind: "sofa", wall: "#3c4350", photos: [], filter: "All" };
+    const WALLS = ["#3c4350", "#ece6dc", "#e9d8cc", "#c9cfbf", "#e7ddd0", "#d9dde0", "#2f3b34", "#b9a48a"];
+    const FABRIC = { sofa: "#d8cbb6", sideboard: null, armchair: "#8e9a78" };
+    const bRoom = $("#b-room");
+    function drawBuilder() {
+      if (!bRoom) return;
+      const ps = B.photos.map(byNo).filter(Boolean);
+      bRoom.style.setProperty("--wallc", B.wall);
+      bRoom.innerHTML = roomHTML(B.kind, B.wall, FABRIC[B.kind], ps);
+      $("#b-count").innerHTML = "Your set &#9656; " + ps.length + " / 5 prints";
+      $("#b-grid").querySelectorAll(".b-item").forEach(el => {
+        const k = B.photos.indexOf(el.dataset.no);
+        el.classList.toggle("picked", k >= 0);
+        el.querySelector("b").textContent = k >= 0 ? k + 1 : "";
+      });
+      const sizes = window.PRINT_SIZES, up = window.SIGNED_UPCHARGE || 0;
+      const s = sizes[+$('#b-size input:checked').value];
+      const signed = $('#b-sign input:checked').value === "1";
+      const total = ps.length * (s.price + (signed ? up : 0));
+      $("#b-total").textContent = "$" + total;
+      $("#b-ship").textContent = ps.length ? "+ $" + s.shipping + " shipping" : "";
+      const subj = "Set order: photos " + B.photos.join(", ") + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
+      const btn = $("#b-order");
+      btn.href = ps.length ? "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj) : "#";
+      btn.classList.toggle("disabled", !ps.length);
+    }
+    if (bRoom) {
+      $("#b-size").innerHTML = window.PRINT_SIZES.map((s, j) => '<label><input type="radio" name="bs" value="' + j + '"' + (j === 1 ? " checked" : "") + '><span>' + s.label + ' &middot; $' + s.price + '</span></label>').join("");
+      $("#b-sign").querySelector('input[value="1"]').nextElementSibling.textContent = "Signed +$" + (window.SIGNED_UPCHARGE || 0) + " each";
+      $("#b-wall").innerHTML = WALLS.map((c, i) => '<button style="--c:' + c + '" data-c="' + c + '" aria-label="Wall colour ' + (i + 1) + '"' + (i === 0 ? ' class="on"' : '') + '></button>').join("");
+      $("#b-wall").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        B.wall = b.dataset.c;
+        $("#b-wall").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        drawBuilder();
+      });
+      $("#b-kind").addEventListener("change", e => { B.kind = e.target.value; drawBuilder(); });
+      $("#b-size").addEventListener("change", drawBuilder);
+      $("#b-sign").addEventListener("change", drawBuilder);
+      $("#b-clear").addEventListener("click", () => { B.photos = []; drawBuilder(); });
+      $("#b-order").addEventListener("click", e => { if (!B.photos.length) e.preventDefault(); });
+      const cats = ["All", ...(window.CATEGORY_ORDER || [])];
+      const bf = $("#b-filters");
+      bf.innerHTML = cats.map(c => '<button class="chip' + (c === "All" ? " active" : "") + '" data-c="' + c + '">' + c + '</button>').join("");
+      const grid = $("#b-grid");
+      grid.innerHTML = PHOTOS.map(p => {
+        const no = p.src.match(/(\d+)\.jpg$/)[1];
+        return '<button class="b-item" data-no="' + no + '" data-cat="' + p.category + '"><img src="' + p.thumb + '" alt="' + p.caption + '" loading="lazy"><b></b></button>';
+      }).join("");
+      bf.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        bf.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
+        grid.querySelectorAll(".b-item").forEach(el => { el.hidden = b.dataset.c !== "All" && el.dataset.cat !== b.dataset.c; });
+      });
+      grid.addEventListener("click", e => {
+        const el = e.target.closest(".b-item"); if (!el) return;
+        const no = el.dataset.no, k = B.photos.indexOf(no);
+        if (k >= 0) B.photos.splice(k, 1);
+        else if (B.photos.length < 5) B.photos.push(no);
+        else { el.classList.add("nope"); setTimeout(() => el.classList.remove("nope"), 400); return; }
+        drawBuilder();
+      });
+      drawBuilder();
+    }
+
     window.SETS.forEach((s, k) => {
       const ps = s.photos.map(byNo).filter(Boolean);
       const sec = document.createElement("section");
@@ -348,7 +420,15 @@
           (window.roomSVG ? window.roomSVG(s.furniture, s.wall, s.fabric) : '') +
         '</div></div>' +
         '<div class="set-foot"><p class="small">' + s.photos.length + ' framed prints</p>' +
-          '<a class="btn" href="mailto:' + window.PRINT_ORDER_EMAIL + '?subject=' + encodeURIComponent("Set enquiry: " + s.title) + '">Ask about this set</a></div>';
+          '<button class="btn">Start from this set</button></div>';
+      sec.querySelector(".set-foot .btn").addEventListener("click", () => {
+        if (!bRoom) return;
+        B.photos = s.photos.slice(0, 5); B.kind = s.furniture; B.wall = s.wall;
+        const r = $('#b-kind input[value="' + s.furniture + '"]'); if (r) r.checked = true;
+        $("#b-wall").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.c === s.wall));
+        drawBuilder();
+        $("#builder").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      });
       setsEl.appendChild(sec);
     });
     const finish = $(".finish");
@@ -356,7 +436,7 @@
       const b = e.target.closest("button");
       if (!b) return;
       finish.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-      setsEl.dataset.frame = b.dataset.frame;
+      document.body.dataset.frame = b.dataset.frame;
     });
   }
 
