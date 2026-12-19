@@ -6,13 +6,14 @@
 //   11x14  $38 = ~$11 print + ~$13 ship + fees -> ~$13 donated
 //   13x19  $52 = ~$20 print + ~$17 ship + fees -> ~$13 donated
 // SIGNED_UPCHARGE is added when the buyer picks "Signed".
+// donation: conservative estimated donation per print, shown to buyers (the signed upcharge is added on top).
 // shipping: 0 shows "Free US shipping". Set a number to charge shipping separately.
 // Optional checkoutUrl per size: { unsigned: "https://buy.stripe.com/...", signed: "https://buy.stripe.com/..." }
 window.PRINT_SIZES = [
-  { label: '5×7"',   price: 22, shipping: 0 },
-  { label: '8×10"',  price: 27, shipping: 0 },
-  { label: '11×14"', price: 38, shipping: 0 },
-  { label: '13×19"', price: 52, shipping: 0 }
+  { label: '5×7"',   price: 22, shipping: 0, donation: 10 },
+  { label: '8×10"',  price: 27, shipping: 0, donation: 11 },
+  { label: '11×14"', price: 38, shipping: 0, donation: 12 },
+  { label: '13×19"', price: 52, shipping: 0, donation: 12 }
 ];
 window.SIGNED_UPCHARGE = 3;
 

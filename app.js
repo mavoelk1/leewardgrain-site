@@ -4,6 +4,7 @@
   const PHOTOS = window.PHOTOS || [];
   const pad3 = n => String(n).padStart(3, "0");
   const shipText = s => s.shipping ? "+ $" + s.shipping + " shipping" : "Free US shipping";
+  const donateText = (s, signed, n = 1) => "\u2665 Estimated $" + n * ((s.donation || 0) + (signed ? (window.SIGNED_UPCHARGE || 0) : 0)) + " donated to cancer research" + (n > 1 ? " (" + n + " prints)" : "");
   const byNo = no => PHOTOS.find(p => p.src.endsWith("/" + no + ".jpg"));
 
   /* ---------------- The wall (home page) ---------------- */
@@ -248,6 +249,7 @@
     const title = "photo " + shown[lbIndex].src.match(/(\d+)\.jpg$/)[1];
     order.querySelector(".total").textContent = "$" + (s.price + (signed ? up : 0));
     order.querySelector(".ship").textContent = shipText(s);
+    order.querySelector(".give-note").textContent = donateText(s, signed);
     const subj = "Print order: " + title + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
     order.querySelector(".btn").href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
   }
@@ -308,6 +310,7 @@
       });
       $("#pr-total").textContent = "$" + (s.price + (signed ? up : 0));
       $("#pr-ship").textContent = shipText(s);
+      catalog.querySelector(".give-note").textContent = donateText(s, signed);
       const btn = $("#pr-order");
       if (s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"]) btn.href = s.checkoutUrl[signed ? "signed" : "unsigned"];
       else btn.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent("Print order: photo " + current() + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")");
@@ -389,6 +392,7 @@
       const total = ps.length * (s.price + (signed ? up : 0));
       $("#b-total").textContent = "$" + total;
       $("#b-ship").textContent = ps.length ? shipText(s) : "";
+      $("#b-give").textContent = ps.length ? donateText(s, signed, ps.length) : "\u2665 Every print donates to cancer research";
       const subj = "Set order: photos " + B.photos.join(", ") + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
       const btn = $("#b-order");
       btn.href = ps.length ? "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj) : "#";

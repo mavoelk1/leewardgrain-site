@@ -442,3 +442,5 @@ a { color: inherit; text-decoration: none; }
 .pr-picker .set-head { margin-bottom: 10px; }
 .b-item.tall { aspect-ratio: 4 / 5; }
 #pr-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 640px; }
+.b-controls .give-note { margin: 0; text-align: right; }
+.give-note { font-size: 12px; }
