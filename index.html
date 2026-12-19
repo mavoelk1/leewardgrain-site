@@ -4,67 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leewardgrain — Photography on 35mm film</title>
-  <meta name="description" content="Leewardgrain: quiet street and travel photography on 35mm film. Archival prints available.">
+  <meta name="description" content="leeward.grain: street and travel photography on 35mm film. All print profits are donated to cancer research.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="home reel-page">
-  <header class="topbar">
-    <a href="/" class="logo">Leeward<i>.</i>grain</a>
-    <nav>
-      <a href="/" aria-current="page">Work</a>
-      <a href="sets.html">Sets</a>
-      <a href="prints.html">Prints</a>
-      <a href="about.html">About</a>
-      <a href="#" class="ig-link nav-ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="projector" aria-label="Now showing">
-      <div class="screen" id="screen">
-        <img class="a show" alt="">
-        <img class="b" alt="">
-      </div>
-      <div class="screen-cap small"><span id="sc-frame"></span><button class="sc-order" id="sc-order">Order a print &rarr;</button></div>
+<body class="reel-page welcome">
+  <main class="welcome-main">
+    <a href="work.html" class="welcome-logo">Leeward<i>.</i>grain</a>
+    <figure class="film-frame">
+      <div class="film-edge top small"><span>LG 400</span><span>&#9656; 17</span><span>&#9656; 18A</span><span>LG 400</span></div>
+      <a href="work.html" class="film-photo"><img src="images/full/018.jpg" alt="Sheep grazing in a field at dusk with three hot air balloons landing behind them" width="2000" height="1235"></a>
+      <div class="film-edge bottom small"><span>18</span><span>&#9656; 18A</span><span>19</span><span>&#9656; 19A</span></div>
+    </figure>
+    <section class="welcome-text">
+      <p class="lede">Welcome. I'm glad you're here.</p>
+      <p>I'm leeward.grain, a hobbyist photographer who shoots, develops and scans every frame by hand. Cancer has touched my life, so every print sold gives back: after printing and shipping, all of the profit is donated to cancer research.</p>
+      <a href="work.html" class="enter small">Enter &rarr;</a>
     </section>
-
-    <div class="strip running" id="reel" aria-label="Film strip of every photograph">
-      <div class="track"></div>
-      <div class="gate" aria-hidden="true"></div>
-    </div>
-
-    <nav class="subjects" id="subjects" aria-label="Browse by subject"></nav>
-
-    <section class="rolls" id="rolls" aria-label="Rolls by subject"></section>
-
-    <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <div class="sheet-head">
-        <div><span class="small edge-label" id="sheet-count"></span><h2 id="sheet-title"></h2></div>
-        <button class="sheet-close small" aria-label="Close">Close</button>
-      </div>
-      <div class="sheet-grid" id="sheet-grid"></div>
-    </div>
-
-    <div class="lightbox" id="lightbox" hidden>
-      <button class="lb-close small" aria-label="Close">Close</button>
-      <img id="lb-img" alt="">
-      <div class="lb-bar small">
-        <button class="lb-prev" aria-label="Previous">&larr; Prev</button>
-        <span id="lb-pos"></span>
-        <button class="lb-next" aria-label="Next">Next &rarr;</button>
-      </div>
-      <form class="lb-order" id="lb-order" aria-label="Order a print"></form>
-    </div>
   </main>
-
   <footer class="footer small">
     <p>&copy; <span id="year"></span> Leewardgrain &nbsp;·&nbsp; <span class="edge-label">All profits donated to cancer research</span></p>
-    <p><a href="sets.html">Sets</a> · <a href="prints.html">Prints</a> · <a href="about.html">About</a> · <a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
+    <p><a href="work.html">Work</a> · <a href="sets.html">Sets</a> · <a href="prints.html">Prints</a> · <a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
   </footer>
-  <script src="photos.js"></script>
   <script src="prints.js"></script>
   <script src="app.js"></script>
 </body>

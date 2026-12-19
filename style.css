@@ -444,3 +444,30 @@ a { color: inherit; text-decoration: none; }
 #pr-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 640px; }
 .b-controls .give-note { margin: 0; text-align: right; }
 .give-note { font-size: 12px; }
+
+/* Welcome */
+.welcome-main { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(30px, 5vw, 70px) var(--pad); gap: clamp(26px, 4vw, 44px); }
+.welcome-logo { font: 400 clamp(26px, 3vw, 38px)/1 var(--display); }
+.welcome-logo i { color: var(--edge); font-style: normal; }
+.film-frame {
+  --hole: clamp(9px, 1.1vw, 16px); --band: calc(var(--hole) * 3.6);
+  position: relative; margin: 0; width: min(100%, 1100px); background: var(--film);
+  padding: var(--band) calc(var(--hole) * 1.6); box-shadow: 0 50px 100px -40px rgba(0,0,0,.8);
+}
+.film-frame::before, .film-frame::after {
+  content: ""; position: absolute; left: 0; right: 0; height: var(--hole);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--hole) * .9), #0a0a0a calc(var(--hole) * .9) calc(var(--hole) * 2.2), transparent calc(var(--hole) * 2.2) calc(var(--hole) * 3.3));
+}
+.film-frame::before { top: calc(var(--band) * .2); }
+.film-frame::after { bottom: calc(var(--band) * .2); }
+.film-edge { position: absolute; left: calc(var(--hole) * 1.6); right: calc(var(--hole) * 1.6); display: flex; justify-content: space-between; color: var(--edge); opacity: .8; font-size: clamp(8px, .7vw, 10px); letter-spacing: .16em; }
+.film-edge.top { top: calc(var(--band) * .62); }
+.film-edge.bottom { bottom: calc(var(--band) * .62); }
+.film-photo { display: block; }
+.film-photo img { width: 100%; }
+.welcome-text { max-width: 560px; text-align: center; }
+.welcome-text .lede { font: 400 clamp(28px, 3vw, 42px)/1.15 var(--display); margin: 0 0 14px; }
+.welcome-text p { color: #cfc8bc; margin: 0 0 22px; }
+.enter { display: inline-block; color: var(--ink); border-bottom: 1px solid var(--edge); padding-bottom: 4px; letter-spacing: .18em; }
+.enter:hover { color: var(--edge); }
+.welcome .footer { border-top: 0; }
