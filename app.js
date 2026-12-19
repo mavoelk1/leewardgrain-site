@@ -19,6 +19,7 @@
   ];
 
   const wall = $("#wall");
+  const lb = $("#lightbox");
   let shown = [];
 
   function layout(list) {
@@ -97,8 +98,93 @@
     }
   }
 
+  /* ---------------- Film reel (home page) ---------------- */
+  const reel = $("#reel");
+  if (reel) {
+    shown = PHOTOS;
+    const track = reel.querySelector(".track");
+    const frameHTML = (p, i, n) =>
+      '<button class="cell" data-i="' + i + '" aria-label="' + p.caption + '">' +
+        '<span class="edge small">LG 400 &nbsp; ' + n + '<b>&#9656;</b> ' + n + 'A</span>' +
+        '<img src="' + p.thumb + '" alt="" loading="lazy">' +
+      '</button>';
+    // Two copies so the strip can loop without a seam.
+    track.innerHTML = PHOTOS.map((p, i) => frameHTML(p, i, i + 1)).join("") + PHOTOS.map((p, i) => frameHTML(p, i, i + 1)).join("");
+    const screen = $("#screen"), imgs = screen.querySelectorAll("img");
+    let front = 0, current = -1;
+    function project(i) {
+      if (i === current) return;
+      current = i;
+      const p = PHOTOS[i];
+      const next = imgs[1 - front];
+      next.onload = () => { next.classList.add("show"); imgs[front].classList.remove("show"); front = 1 - front; };
+      next.src = p.src;
+      next.alt = p.caption;
+      $("#sc-title").textContent = p.caption;
+      $("#sc-frame").textContent = "Frame " + (i + 1) + " / " + PHOTOS.length;
+      track.querySelectorAll(".cell.on").forEach(c => c.classList.remove("on"));
+      track.querySelectorAll('.cell[data-i="' + i + '"]').forEach(c => c.classList.add("on"));
+    }
+    let x = 0, last = performance.now(), hold = false, half = 0;
+    const speed = reduceMotion ? 0 : 38; // px per second
+    const measure = () => { half = track.scrollWidth / 2; };
+    function underGate() {
+      const mid = reel.getBoundingClientRect().left + reel.clientWidth / 2;
+      for (const c of track.children) {
+        const r = c.getBoundingClientRect();
+        if (r.left <= mid && r.right >= mid) return +c.dataset.i;
+      }
+      return current < 0 ? 0 : current;
+    }
+    function tick(t) {
+      const dt = Math.min(0.1, (t - last) / 1000); last = t;
+      if (!hold && !document.hidden && lb.hidden) {
+        x += speed * dt;
+        if (half && x >= half) x -= half;
+        track.style.transform = "translate3d(" + (-x) + "px,0,0)";
+      }
+      project(underGate());
+      requestAnimationFrame(tick);
+    }
+    reel.addEventListener("pointerenter", () => { hold = true; });
+    reel.addEventListener("pointerleave", () => { hold = false; });
+    track.addEventListener("click", e => {
+      const c = e.target.closest(".cell");
+      if (!c) return;
+      // Slide the clicked frame into the gate.
+      const mid = reel.getBoundingClientRect().left + reel.clientWidth / 2;
+      const r = c.getBoundingClientRect();
+      x += (r.left + r.width / 2) - mid;
+      if (x < 0) x += half;
+      if (half && x >= half) x -= half;
+      track.style.transform = "translate3d(" + (-x) + "px,0,0)";
+      project(+c.dataset.i);
+    });
+    screen.addEventListener("click", () => { if (current >= 0) openLb(current); });
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+    measure();
+    project(0);
+    requestAnimationFrame(tick);
+
+    // Rolls: one strip per subject, scrolled by hand.
+    const rolls = $("#rolls");
+    const cats = window.CATEGORY_ORDER || [...new Set(PHOTOS.map(p => p.category))];
+    cats.forEach((cat, k) => {
+      const list = PHOTOS.map((p, i) => [p, i]).filter(([p]) => p.category === cat);
+      const roll = document.createElement("div");
+      roll.className = "roll";
+      roll.innerHTML = '<div class="roll-head"><span class="small">Roll ' + String(k + 1).padStart(2, "0") + ' · ' + list.length + ' exp.</span><h2>' + cat + '</h2></div>' +
+        '<div class="strip manual"><div class="track">' + list.map(([p, i], n) => frameHTML(p, i, n + 1)).join("") + '</div></div>';
+      roll.querySelector(".track").addEventListener("click", e => {
+        const c = e.target.closest(".cell");
+        if (c) openLb(+c.dataset.i);
+      });
+      rolls.appendChild(roll);
+    });
+  }
+
   /* ---------------- Lightbox ---------------- */
-  const lb = $("#lightbox");
   let lbIndex = 0;
   function showLb() {
     const p = shown[lbIndex];

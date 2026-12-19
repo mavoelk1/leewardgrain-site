@@ -257,3 +257,72 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 600px) {
   .set-head { flex-direction: column; gap: 6px; }
 }
+
+/* ---------- Film reel home ---------- */
+.reel-page { --wall: #101010; --ink: #efe9df; --soft: #8a857c; --hair: #2a2a2a; --film: #1b1712; --edge: #d98a3d; background: var(--wall); color: var(--ink); }
+.reel-page .topbar { background: color-mix(in srgb, #101010 88%, transparent); }
+.reel-page .btn { background: var(--ink); color: #101010; border-color: var(--ink); }
+
+.projector { padding: clamp(18px, 3vw, 40px) var(--pad) 0; }
+.screen {
+  position: relative; height: min(56vh, 56vw); cursor: zoom-in;
+  background: radial-gradient(60% 60% at 50% 50%, #1d1d1d, #101010 75%);
+}
+.screen img {
+  position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%;
+  opacity: 0; transition: opacity 1.2s var(--ease);
+  box-shadow: 0 0 120px rgba(255, 240, 210, .07);
+}
+.screen img.show { opacity: 1; }
+.screen-cap { display: flex; justify-content: space-between; padding: 14px 0 0; color: var(--soft); }
+.screen-cap span:first-child { color: var(--ink); }
+
+/* A strip of 35mm film */
+.strip {
+  --h: clamp(96px, 11vw, 150px); --hole: calc(var(--h) * .075); --band: calc(var(--h) * .26);
+  position: relative; overflow: hidden; margin-top: clamp(26px, 4vw, 50px);
+  background: var(--film);
+  padding: var(--band) 0;
+}
+.strip::before, .strip::after {
+  content: ""; position: absolute; left: 0; right: 0; height: var(--hole); z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--hole) * .9), #101010 calc(var(--hole) * .9) calc(var(--hole) * 2.2), transparent calc(var(--hole) * 2.2) calc(var(--hole) * 3.3));
+  -webkit-mask: linear-gradient(#000, #000); border-radius: 2px;
+}
+.strip::before { top: calc(var(--band) * .22); }
+.strip::after { bottom: calc(var(--band) * .22); }
+.strip .track { display: flex; gap: calc(var(--h) * .09); width: max-content; padding: 0 calc(var(--h) * .05); will-change: transform; }
+.cell {
+  position: relative; display: block; padding: 0; border: 0; background: #000; cursor: pointer;
+  width: calc(var(--h) * 1.5); height: var(--h); flex: none;
+  outline: 1px solid rgba(255,255,255,.04); outline-offset: -1px;
+}
+.cell img { width: 100%; height: 100%; object-fit: cover; opacity: .55; filter: saturate(.7); transition: opacity .6s, filter .6s; }
+.cell:hover img, .cell:focus-visible img, .cell.on img { opacity: 1; filter: none; }
+.cell .edge {
+  position: absolute; left: 0; top: calc(var(--band) * -1); height: var(--band); display: flex; align-items: center;
+  font-size: 9px; letter-spacing: .12em; color: var(--edge); opacity: .75; white-space: nowrap; pointer-events: none;
+}
+.cell .edge { top: auto; bottom: calc(var(--band) * -.5); height: calc(var(--band) * .5); padding-left: 4px; font-size: 8px; }
+.cell .edge b { font-weight: 400; margin: 0 2px; }
+.gate {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--h) * 1.5 + 10px); translate: -50% 0; pointer-events: none;
+  display: none;
+}
+.reel-hint { padding: 12px var(--pad) 0; color: var(--soft); text-align: center; }
+
+.rolls { padding: clamp(60px, 8vw, 130px) 0 clamp(60px, 8vw, 120px); display: grid; gap: clamp(40px, 5vw, 70px); }
+.roll-head { display: flex; align-items: baseline; gap: 16px; padding: 0 var(--pad); }
+.roll-head span { color: var(--soft); }
+.roll-head h2 { margin: 0; font: 400 clamp(32px, 4vw, 56px)/1 var(--display); letter-spacing: -.02em; }
+.strip.manual { margin-top: 16px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #444 transparent; }
+.strip.manual .track { padding: 0 var(--pad); }
+.strip.manual .cell img { opacity: .85; filter: none; }
+.strip.manual .cell:hover img { opacity: 1; }
+.strip.manual::before, .strip.manual::after { width: max(100%, var(--track-w, 100%)); }
+
+.reel-page .lightbox { background: #0b0b0b; }
+@media (max-width: 600px) {
+  .screen { height: 62vw; }
+  .strip { --h: 86px; }
+}

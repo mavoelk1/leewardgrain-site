@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="home">
+<body class="home reel-page">
   <header class="topbar">
     <a href="/" class="logo">Leeward<i>.</i>grain</a>
     <nav>
@@ -23,14 +23,21 @@
   </header>
 
   <main>
-    <section class="title">
-      <h1>Leeward <em>grain</em></h1>
-      <aside>
-        <p><span id="count">105</span> photographs of quiet streets, coasts and in-between places, shot on 35mm film.</p>
-      </aside>
+    <section class="projector" aria-label="Now showing">
+      <div class="screen" id="screen">
+        <img class="a show" alt="">
+        <img class="b" alt="">
+      </div>
+      <div class="screen-cap small"><span id="sc-title"></span><span id="sc-frame"></span></div>
     </section>
-    <div class="filters small" aria-label="Filter photos"></div>
-    <div class="wall" id="wall" aria-label="All photographs"></div>
+
+    <div class="strip running" id="reel" aria-label="Film strip of every photograph">
+      <div class="track"></div>
+      <div class="gate" aria-hidden="true"></div>
+    </div>
+    <p class="reel-hint small">Hover the strip to hold it. Click any frame to project it.</p>
+
+    <section class="rolls" id="rolls" aria-label="Rolls by subject"></section>
 
     <div class="lightbox" id="lightbox" hidden>
       <button class="lb-close small" aria-label="Close">Close</button>
