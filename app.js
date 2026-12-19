@@ -221,9 +221,9 @@
       lot.className = "lot";
       const name = "p" + k;
       lot.innerHTML =
-        '<div class="mat"><img src="' + ph.src + '" width="' + ph.w + '" height="' + ph.h + '" loading="lazy" alt="' + title + '"></div>' +
+        '<div class="strip still lot-film"><div class="mat"><img src="' + ph.src + '" width="' + ph.w + '" height="' + ph.h + '" loading="lazy" alt="' + title + '"></div></div>' +
         '<div class="lot-info">' +
-          '<span class="no small">Print ' + String(k + 1).padStart(2, "0") + '</span>' +
+          '<span class="no small edge-label">LG 400 &#9656; ' + String(k + 1).padStart(2, "0") + 'A</span>' +
           '<h2>' + title + '</h2>' +
           '<p class="edition small">' + pr.edition + ' · Archival paper · Uncropped</p>' +
           '<div class="field"><span class="small">Size</span><div class="sizes">' +
@@ -295,12 +295,12 @@
       const sec = document.createElement("section");
       sec.className = "set";
       sec.innerHTML =
-        '<div class="set-head"><span class="small">Set ' + String(k + 1).padStart(2, "0") + ' · ' + ps.length + ' prints</span>' +
+        '<div class="set-head"><span class="small edge-label">Set ' + String(k + 1).padStart(2, "0") + ' &#9656; ' + ps.length + ' prints</span>' +
           '<h2>' + s.title + '</h2></div>' +
-        '<div class="room f-' + s.furniture + '" style="--wallc:' + s.wall + '">' +
+        '<div class="strip still"><div class="room f-' + s.furniture + '" style="--wallc:' + s.wall + '">' +
           '<div class="hang ' + s.layout + '">' + hang(s.layout, ps) + '</div>' +
           '<div class="floor"></div>' + furniture[s.furniture] +
-        '</div>' +
+        '</div></div>' +
         '<div class="set-foot"><p class="small">' + ps.map(p => p.caption).join(" · ") + '</p>' +
           '<a class="btn" href="mailto:' + window.PRINT_ORDER_EMAIL + '?subject=' + encodeURIComponent("Set enquiry: " + s.title) + '">Ask about this set</a></div>';
       setsEl.appendChild(sec);

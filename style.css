@@ -326,3 +326,30 @@ a { color: inherit; text-decoration: none; }
   .screen { height: 62vw; }
   .strip { --h: 86px; }
 }
+
+/* ---------- Film vibe on inner pages ---------- */
+.reel-page { --hair: #333; }
+.edge-label { color: var(--edge) !important; }
+.sprockets {
+  --hole: 10px; height: 30px; margin: 0 0 clamp(30px, 5vw, 60px); background: var(--film); position: relative;
+}
+.sprockets::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 10px; height: var(--hole);
+  background: repeating-linear-gradient(90deg, transparent 0 9px, #101010 9px 22px, transparent 22px 33px);
+}
+.strip.still { margin-top: 0; overflow: hidden; }
+.strip.still > .room, .strip.still > img { display: block; width: 100%; }
+.reel-page .page-head p, .reel-page .lot-info .edition { color: var(--soft); }
+.reel-page .mat { background: #f4efe6; box-shadow: none; }
+.lot-film { justify-self: center; padding-left: calc(var(--h) * .12); padding-right: calc(var(--h) * .12); }
+.reel-page .lot { border-top-color: var(--hair); }
+.reel-page .sizes span, .reel-page .sign span { border-color: #3a3a3a; }
+.reel-page .sizes input:checked + span, .reel-page .sign input:checked + span { background: var(--ink); color: #101010; }
+.reel-page .about figure { max-width: 520px; }
+.reel-page .contact { border-top-color: var(--hair); }
+.reel-page .contact-form input, .reel-page .contact-form textarea { border-bottom-color: #555; }
+.reel-page .contact-form input:focus, .reel-page .contact-form textarea:focus { border-bottom-color: var(--edge); }
+.reel-page .btn:hover { background: var(--edge); border-color: var(--edge); color: #101010; }
+.lot:nth-child(even) .lot-film { order: 2; }
+.lot .catalog-first, .reel-page .lot:first-child { border-top: 0; }
+@media (max-width: 900px) { .lot:nth-child(even) .lot-film { order: 0; } }
