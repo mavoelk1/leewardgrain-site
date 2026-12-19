@@ -234,7 +234,8 @@
         '<label><input type="radio" name="lbg" value="0" checked><span>Unsigned</span></label>' +
         '<label><input type="radio" name="lbg" value="1"><span>Signed +$' + up + '</span></label>' +
       '</div></div>' +
-      '<div class="buy"><span class="total"></span><span class="ship small"></span><a class="btn" href="#">Order this print</a></div>';
+      '<div class="buy"><span class="total"></span><span class="ship small"></span><a class="btn" href="#">Order this print</a></div>' +
+      '<p class="small give-note">&#9829; All profits are donated to cancer research.</p>';
     order.addEventListener("change", updateOrder);
     order.addEventListener("submit", e => e.preventDefault());
   }
@@ -289,6 +290,7 @@
             '<label><input type="radio" name="' + name + 'g" value="1"><span>Signed +$' + up + '</span></label>' +
           '</div></div>' +
           '<div class="buy"><span class="total"></span><span class="ship small"></span><a class="btn" href="#">Order print</a></div>' +
+          '<p class="small give-note">&#9829; All profits are donated to cancer research.</p>' +
         '</div>';
       catalog.appendChild(lot);
       const update = () => {

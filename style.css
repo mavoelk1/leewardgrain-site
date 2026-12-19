@@ -426,3 +426,9 @@ a { color: inherit; text-decoration: none; }
 .b-item.nope { animation: nope .4s; }
 @keyframes nope { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
 @media (max-width: 600px) { .b-controls .buy { margin-left: 0; width: 100%; } .b-grid { grid-template-columns: repeat(3, 1fr); max-height: 420px; } }
+
+/* Giving */
+.give { color: var(--edge); }
+.give-note { color: var(--edge); margin: 14px 0 0; width: 100%; }
+.lb-order .give-note { margin: 0; }
+.b-picker .give-note { margin: 0 0 8px; }
