@@ -479,3 +479,8 @@ a { color: inherit; text-decoration: none; }
 .frame.sized { display: grid; place-items: center; padding: 0; box-sizing: border-box; }
 .frame.sized img { object-fit: cover; }
 .b-scale { color: var(--soft); margin: 10px 0 0; }
+.welcome .topbar { position: absolute; left: 0; right: 0; background: transparent; backdrop-filter: none; }
+.welcome-main { padding-top: 90px; }
+.film-frame { width: auto; max-width: min(100%, 1100px); }
+.film-photo img { width: auto; max-width: 100%; max-height: 58vh; margin: 0 auto; }
+.welcome-main { gap: clamp(22px, 3vw, 36px); }
