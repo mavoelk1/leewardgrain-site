@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="leeward.grain">
   <!-- jib -->
-  <path d="M28.6 13 L28.6 43 L15 43 Z" fill="#6f87a8"/>
+  <path d="M28.6 13 L28.6 43 L15 43 Z" fill="#4b5a6e"/>
   <!-- mainsail -->
-  <path d="M30.1 5 Q49 21 51.5 43 L30.1 43 Z" fill="#efe9df"/>
+  <path d="M30.1 5 Q49 21 51.5 43 L30.1 43 Z" fill="#a79e90"/>
   <defs><clipPath id="sail"><path d="M30.1 43.2 H64 V0 H37.5 L30.1 7.2 Z"/></clipPath></defs>
   <!-- film strip along the leech -->
   <g clip-path="url(#sail)">
-  <path d="M29.5 4.6 Q49.5 21 51.8 43.2" fill="none" stroke="#d98a3d" stroke-width="8.2" stroke-linecap="butt"/>
-  <path d="M27.6 6.3 Q47.3 22.3 49.6 43.2" fill="none" stroke="#1b1712" stroke-width="1.7" stroke-dasharray="1.8 2.4"/>
-  <path d="M31.6 3 Q51.8 19.8 54 43.2" fill="none" stroke="#1b1712" stroke-width="1.7" stroke-dasharray="1.8 2.4"/>
+  <path d="M29.5 4.6 Q49.5 21 51.8 43.2" fill="none" stroke="#94592f" stroke-width="8.2" stroke-linecap="butt"/>
+  <path d="M27.6 6.3 Q47.3 22.3 49.6 43.2" fill="none" stroke="#141210" stroke-width="1.7" stroke-dasharray="1.8 2.4"/>
+  <path d="M31.6 3 Q51.8 19.8 54 43.2" fill="none" stroke="#141210" stroke-width="1.7" stroke-dasharray="1.8 2.4"/>
   </g>
   <!-- mast + boom -->
-  <path d="M30.1 6 V45" stroke="#efe9df" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M30.1 6 V45" stroke="#a79e90" stroke-width="1.8" stroke-linecap="round"/>
   <!-- hull -->
-  <path d="M12 46.5 H55 Q53 52.5 47 53.5 H20 Q14.5 52.5 12 46.5 Z" fill="#efe9df"/>
+  <path d="M12 46.5 H55 Q53 52.5 47 53.5 H20 Q14.5 52.5 12 46.5 Z" fill="#a79e90"/>
   <!-- water -->
-  <path d="M6 58 q4 -3 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" fill="none" stroke="#6f87a8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M6 58 q4 -3 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" fill="none" stroke="#4b5a6e" stroke-width="2" stroke-linecap="round"/>
 </svg>
