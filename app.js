@@ -375,11 +375,35 @@
     const WALLS = ["#3c4350", "#ece6dc", "#e9d8cc", "#c9cfbf", "#e7ddd0", "#d9dde0", "#2f3b34", "#b9a48a"];
     const FABRIC = { sofa: "#d8cbb6", sideboard: null, armchair: "#8e9a78" };
     const bRoom = $("#b-room");
+    // To scale: the sofa is ~84" wide, so 1cqw of room width is ~1.47".
+    const IN = 1 / 1.47;
+    const FRAMES = [[8, 10, 5, 7], [11, 14, 8, 10], [16, 20, 11, 14], [18, 24, 13, 19]]; // frame W,H and print W,H (inches, portrait)
+    function scaledFrame(p, j) {
+      const [fw, fh, pw, ph] = FRAMES[j];
+      const v = p.h > p.w;
+      const W = (v ? fw : fh) * IN, H = (v ? fh : fw) * IN;
+      const PW = (v ? pw : ph) * IN, PH = (v ? ph : pw) * IN;
+      const ar = p.w / p.h;
+      let iw = PW, ih = PW / ar;
+      if (ih > PH) { ih = PH; iw = PH * ar; }
+      const b = Math.max(0.35, H * 0.035);
+      return '<div class="frame sized" style="--b:' + b.toFixed(2) + 'cqw;width:' + W.toFixed(2) + 'cqw;height:' + H.toFixed(2) + 'cqw">' +
+        '<img src="' + p.thumb + '" alt="' + p.caption + '" style="width:' + iw.toFixed(2) + 'cqw;height:' + ih.toFixed(2) + 'cqw"></div>';
+    }
+    function scaledHang(ps, j) {
+      const f = p => scaledFrame(p, j);
+      if (ps.length === 4) return '<div class="col">' + f(ps[0]) + f(ps[2]) + '</div><div class="col">' + f(ps[1]) + f(ps[3]) + '</div>';
+      if (ps.length === 5) return '<div class="rows"><div class="r">' + ps.slice(0, 3).map(f).join("") + '</div><div class="r">' + ps.slice(3).map(f).join("") + '</div></div>';
+      return ps.map(f).join("");
+    }
     function drawBuilder() {
       if (!bRoom) return;
       const ps = B.photos.map(byNo).filter(Boolean);
+      const j = +$('#b-size input:checked').value;
       bRoom.style.setProperty("--wallc", B.wall);
-      bRoom.innerHTML = roomHTML(B.kind, B.wall, FABRIC[B.kind], ps);
+      bRoom.innerHTML = '<div class="hang scaled">' + (ps.length ? scaledHang(ps, j) : '<p class="b-empty small">Pick photos below to hang them here</p>') + '</div>' +
+        (window.roomSVG ? window.roomSVG(B.kind, B.wall, FABRIC[B.kind]) : '');
+      $("#b-scale").textContent = ps.length ? "Shown to scale: " + window.PRINT_SIZES[j].label + " prints in " + FRAMES[j][0] + "×" + FRAMES[j][1] + "\" frames over an 84\" sofa" : "";
       $("#b-count").innerHTML = "Your set &#9656; " + ps.length + " / 5 prints";
       $("#b-grid").querySelectorAll(".b-item").forEach(el => {
         const k = B.photos.indexOf(el.dataset.no);
