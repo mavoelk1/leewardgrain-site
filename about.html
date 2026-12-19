@@ -7,60 +7,51 @@
   <meta name="description" content="About Leewardgrain, street and travel photography on 35mm film.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="film.css">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-
   <header class="topbar">
-    <a href="/" class="logo">leeward<span>·</span>grain</a>
+    <a href="/" class="logo">Leeward<i>.</i>grain</a>
     <nav>
       <a href="/">Work</a>
+      <a href="sets.html">Sets</a>
       <a href="prints.html">Prints</a>
       <a href="about.html" aria-current="page">About</a>
-      <a href="#" class="ig-link nav-ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+      <a href="#" class="ig-link nav-ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
     </nav>
   </header>
 
   <main>
-    <section class="section about">
-      <figure class="frame about-frame">
+    <section class="page-head">
+      <h1>About</h1>
+    </section>
+    <section class="about">
+      <figure>
         <img src="images/about.jpg" alt="Mark holding a Canon film camera up to his eye" width="1000" height="1233">
-        <figcaption class="mono">Behind the lens</figcaption>
+        <figcaption class="small">Behind the lens</figcaption>
       </figure>
-      <div class="about-text">
-        <h2>About</h2>
-        <p class="big">I photograph the in-between moments of a place: the shop with its shutters half down, the empty train carriage, the crossing sign in the afternoon sun.</p>
-        <p>Everything here is shot on film and scanned by hand, grain and all. Favourite frames are printed in small, numbered editions (signed if you like) so they can live somewhere other than a phone screen.</p>
-        <ul class="stats mono">
-          <li><strong>35mm</strong><span>Film only</span></li>
-          <li><strong>13×19"</strong><span>Largest print</span></li>
-          <li><strong>∞</strong><span>Rolls to go</span></li>
-        </ul>
+      <div>
+        <p class="lede">I photograph the in-between moments of a place: the shop with its shutters half down, the empty train carriage, the crossing sign in the afternoon sun.</p>
+        <p>Everything here is shot on film and scanned by hand, grain and all. Favourite frames are printed in small, numbered editions, signed if you like, so they can live somewhere other than a phone screen.</p>
       </div>
     </section>
-
-    <section id="contact" class="section contact">
-      <div class="contact-inner">
-        <h2>Say hello.</h2>
-        <p>Questions about a print, shipping or licensing? Drop me a line, or find me on <a href="#" class="ig-link ig-inline" target="_blank" rel="noopener">Instagram</a>.</p>
-        <form class="contact-form" id="contact-form">
-          <label><span class="mono">Name</span><input name="name" required></label>
-          <label><span class="mono">Email</span><input name="email" type="email" required></label>
-          <label class="full"><span class="mono">Message</span><textarea name="message" rows="4" required></textarea></label>
-          <button type="submit" class="btn">Send message</button>
-          <p class="form-note mono" id="form-note" role="status"></p>
-        </form>
-      </div>
+    <section id="contact" class="contact">
+      <h2>Say hello.</h2>
+      <form class="contact-form" id="contact-form">
+        <label><span class="small">Name</span><input name="name" required></label>
+        <label><span class="small">Email</span><input name="email" type="email" required></label>
+        <label class="full"><span class="small">Message</span><textarea name="message" rows="4" required></textarea></label>
+        <button type="submit" class="btn">Send message</button>
+        <p class="form-note small" id="form-note" role="status"></p>
+      </form>
     </section>
   </main>
 
-  <footer class="footer mono">
+  <footer class="footer small">
     <p>&copy; <span id="year"></span> Leewardgrain</p>
-    <p class="social"><a href="/">Work</a> · <a href="prints.html">Prints</a> · <a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
+    <p><a href="/">Work</a> · <a href="sets.html">Sets</a> · <a href="prints.html">Prints</a> · <a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
   </footer>
-
   <script src="prints.js"></script>
   <script src="app.js"></script>
 </body>

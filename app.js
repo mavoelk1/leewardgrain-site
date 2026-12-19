@@ -1,161 +1,117 @@
 (function () {
   const $ = s => document.querySelector(s);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PHOTOS = window.PHOTOS || [];
+  const pad3 = n => String(n).padStart(3, "0");
+  const byNo = no => PHOTOS.find(p => p.src.endsWith("/" + no + ".jpg"));
 
-  /* ---------------- Breathing mosaic (home page) ---------------- */
-  const gallery = $("#gallery");
-  const filters = $(".filters");
-  const photos = window.PHOTOS || [];
-  let visible = [];
-  let tiles = [];
+  /* ---------------- The wall (home page) ---------------- */
+  // Each row pattern: [startColumn, span, alignSelf] on a 12-column grid.
+  const ROWS = [
+    [[3, 7, "start"]],
+    [[1, 5, "end"], [8, 4, "start"]],
+    [[2, 4, "start"], [7, 6, "center"]],
+    [[1, 3, "start"], [5, 4, "end"], [10, 3, "center"]],
+    [[6, 6, "start"]],
+    [[1, 6, "center"], [9, 4, "end"]],
+    [[4, 5, "start"]],
+    [[1, 4, "end"], [6, 3, "start"], [10, 3, "end"]]
+  ];
 
-  // Tile sizes in grid cells (cells are square), by orientation and prominence.
-  const SIZES = {
-    land: { 1: [3, 2], 2: [4, 3], 3: [6, 4] },
-    port: { 1: [2, 3], 2: [3, 4], 3: [4, 6] },
-    sq:   { 1: [2, 2], 2: [3, 3], 3: [5, 5] }
-  };
-  // Narrow screens (6 columns): photos are either half width or full width.
-  const SIZES_NARROW = {
-    land: { 1: [3, 2], 2: [3, 2], 3: [6, 4] },
-    port: { 1: [3, 4], 2: [3, 4], 3: [6, 9] },
-    sq:   { 1: [3, 3], 2: [3, 3], 3: [6, 6] }
-  };
-  const shape = p => {
-    const r = (p.w || 3) / (p.h || 2);
-    return r > 1.15 ? "land" : r < 0.87 ? "port" : "sq";
-  };
-  const cols = () => parseInt(getComputedStyle(gallery).getPropertyValue("--cols")) || 12;
+  const wall = $("#wall");
+  let shown = [];
 
-  function applySize(t) {
-    const C = cols();
-    let [w, h] = (C <= 6 ? SIZES_NARROW : SIZES)[t.shape][t.level];
-    if (w > C) { h = Math.max(1, Math.round(h * C / w)); w = C; }
-    t.el.style.gridColumn = `span ${w}`;
-    t.el.style.gridRow = `span ${h}`;
-    t.el.classList.toggle("is-hero", t.level === 3);
+  function layout(list) {
+    wall.innerHTML = "";
+    shown = list;
+    let i = 0, row = 1, r = 0;
+    while (i < list.length) {
+      const pattern = ROWS[r % ROWS.length];
+      for (const [start, span, align] of pattern) {
+        if (i >= list.length) break;
+        const p = list[i];
+        const portrait = p.h > p.w;
+        let s = span, c = start;
+        if (portrait) { s = Math.max(3, Math.round(span * 0.66)); c = start + Math.floor((span - s) / 2); }
+        const fig = document.createElement("figure");
+        fig.className = "piece" + (s <= 4 ? " narrow" : "") + (c > 6 ? " right" : "");
+        fig.style.gridColumn = c + " / span " + s;
+        fig.style.gridRow = String(row);
+        fig.style.alignSelf = align;
+        fig.tabIndex = 0;
+        fig.dataset.i = i;
+        fig.innerHTML = '<img src="' + p.thumb + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" alt="' + p.caption + '">' +
+          '<figcaption class="small"><b>' + p.caption + '</b></figcaption>';
+        fig.addEventListener("click", () => openLb(+fig.dataset.i));
+        fig.addEventListener("keydown", e => { if (e.key === "Enter") openLb(+fig.dataset.i); });
+        wall.appendChild(fig);
+        io.observe(fig);
+        i++;
+      }
+      row++; r++;
+    }
   }
 
-  // Deterministic starting mix: roughly 1 in 9 large, 1 in 4 medium.
-  function startLevel(i) {
-    const x = Math.sin(i * 12.9898) * 43758.5453;
-    const r = x - Math.floor(x);
-    return i % 9 === 0 ? 3 : r < 0.28 ? 2 : 1;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const e of entries) {
+      e.target.classList.toggle("onscreen", e.isIntersecting);
+      if (e.isIntersecting) e.target.classList.add("seen");
+    }
+  }, { rootMargin: "0px 0px -8% 0px" }) : { observe: el => el.classList.add("seen", "onscreen") };
+
+  let paused = false;
+  function breathe() {
+    if (paused || document.hidden || !$("#lightbox").hidden) return;
+    const on = [...wall.querySelectorAll(".piece.onscreen")];
+    if (!on.length) return;
+    const cur = wall.querySelector(".piece.lit");
+    const pool = on.filter(el => el !== cur);
+    const next = pool.length ? pool[Math.floor(Math.random() * pool.length)] : on[0];
+    if (cur) cur.classList.remove("lit");
+    next.classList.add("lit");
   }
 
-  if (gallery && photos.length) {
-    const seen = [...new Set(photos.map(p => p.category))];
-    const order = window.CATEGORY_ORDER || seen;
-    const cats = ["All", ...order.filter(c => seen.includes(c)), ...seen.filter(c => !order.includes(c))];
-    cats.forEach((c, i) => {
+  if (wall) {
+    const cats = window.CATEGORY_ORDER || [...new Set(PHOTOS.map(p => p.category))];
+    const filters = $(".filters");
+    const all = ["All", ...cats];
+    all.forEach(c => {
       const b = document.createElement("button");
-      b.className = "chip" + (i === 0 ? " active" : "");
+      b.className = "chip" + (c === "All" ? " active" : "");
       b.textContent = c;
-      b.setAttribute("role", "tab");
       b.addEventListener("click", () => {
-        filters.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        render(c);
+        filters.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
+        layout(c === "All" ? PHOTOS : PHOTOS.filter(p => p.category === c));
       });
       filters.appendChild(b);
     });
-
-    function render(cat) {
-      visible = cat === "All" ? photos.slice() : photos.filter(p => p.category === cat);
-      gallery.innerHTML = "";
-      tiles = visible.map((p, i) => {
-        const el = document.createElement("figure");
-        el.className = "tile";
-        el.tabIndex = 0;
-        el.innerHTML = `<img src="${p.thumb || p.src}" alt="${p.caption}" loading="lazy" decoding="async">
-          <figcaption class="mono">${p.caption}</figcaption>`;
-        el.addEventListener("click", () => openLb(i));
-        el.addEventListener("keydown", e => { if (e.key === "Enter") openLb(i); });
-        gallery.appendChild(el);
-        const t = { el, p, shape: shape(p), level: startLevel(i) };
-        applySize(t);
-        return t;
-      });
+    const count = $("#count");
+    if (count) count.textContent = PHOTOS.length;
+    layout(PHOTOS);
+    if (!reduceMotion) {
+      wall.classList.add("breathing");
+      wall.addEventListener("pointerover", e => { if (e.target.closest(".piece")) paused = true; });
+      wall.addEventListener("pointerout", e => { if (e.target.closest(".piece")) paused = false; });
+      setTimeout(breathe, 900);
+      setInterval(breathe, 3400);
     }
-    render("All");
-
-    let lastCols = cols();
-    window.addEventListener("resize", () => {
-      const c = cols();
-      if (c !== lastCols) { lastCols = c; tiles.forEach(applySize); }
-    });
-
-    // --- Breathing: every few seconds one photo grows to the spotlight
-    // and the previous one relaxes back, with a smooth (FLIP) reflow.
-    const inView = el => {
-      const r = el.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight;
-    };
-    const nearView = el => {
-      const r = el.getBoundingClientRect();
-      return r.bottom > -innerHeight * 0.5 && r.top < innerHeight * 1.5;
-    };
-
-    function flip(change) {
-      const moving = tiles.filter(t => nearView(t.el));
-      const before = new Map(moving.map(t => [t, t.el.getBoundingClientRect()]));
-      change();
-      moving.forEach(t => {
-        const a = before.get(t), b = t.el.getBoundingClientRect();
-        if (!b.width || !b.height) return;
-        const dx = a.left - b.left, dy = a.top - b.top;
-        const sx = a.width / b.width, sy = a.height / b.height;
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < .01 && Math.abs(sy - 1) < .01) return;
-        t.el.animate(
-          [{ transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-           { transformOrigin: "0 0", transform: "none" }],
-          { duration: 1400, easing: "cubic-bezier(.45, 0, .2, 1)" }
-        );
-      });
-    }
-
-    let paused = false;
-    gallery.addEventListener("pointerenter", () => { paused = true; });
-    gallery.addEventListener("pointerleave", () => { paused = false; });
-    gallery.addEventListener("focusin", () => { paused = true; });
-    gallery.addEventListener("focusout", () => { paused = false; });
-
-    function breathe() {
-      if (paused || document.hidden || !lb.hidden || tiles.length < 4) return;
-      const onScreen = tiles.filter(t => inView(t.el));
-      if (onScreen.length < 3) return;
-      const heroes = onScreen.filter(t => t.level === 3);
-      const calm = onScreen.filter(t => t.level < 3);
-      const grow = calm[Math.floor(Math.random() * calm.length)];
-      const shrink = heroes.length ? heroes[Math.floor(Math.random() * heroes.length)] : null;
-      flip(() => {
-        if (shrink) { shrink.level = Math.random() < .5 ? 2 : 1; applySize(shrink); }
-        if (grow) { grow.level = 3; applySize(grow); }
-        // Occasionally nudge a small photo up to medium so the rhythm keeps shifting.
-        const smalls = onScreen.filter(t => t.level === 1 && t !== shrink);
-        const mids = onScreen.filter(t => t.level === 2 && t !== grow && t !== shrink);
-        if (smalls.length && mids.length && Math.random() < .6) {
-          const up = smalls[Math.floor(Math.random() * smalls.length)];
-          const down = mids[Math.floor(Math.random() * mids.length)];
-          up.level = 2; down.level = 1; applySize(up); applySize(down);
-        }
-      });
-    }
-    if (!reduceMotion) setInterval(breathe, 3800);
   }
 
   /* ---------------- Lightbox ---------------- */
-  const lb = $("#lightbox") || { hidden: true };
-  let current = 0;
+  const lb = $("#lightbox");
+  let lbIndex = 0;
   function showLb() {
-    const p = visible[current];
-    $("#lb-img").src = p.src; $("#lb-img").alt = p.caption;
-    $("#lb-cap").textContent = `${p.caption} · ${p.category}`;
+    const p = shown[lbIndex];
+    $("#lb-img").src = p.src;
+    $("#lb-img").alt = p.caption;
+    $("#lb-cap").textContent = p.caption;
+    const pos = $("#lb-pos");
+    if (pos) pos.textContent = (lbIndex + 1) + " / " + shown.length;
   }
-  function openLb(i) { current = i; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; }
+  function openLb(i) { lbIndex = i; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; }
   function closeLb() { lb.hidden = true; document.body.style.overflow = ""; }
-  function step(d) { current = (current + d + visible.length) % visible.length; showLb(); }
-  if (lb.querySelector) {
+  function step(d) { lbIndex = (lbIndex + d + shown.length) % shown.length; showLb(); }
+  if (lb) {
     lb.querySelector(".lb-close").addEventListener("click", closeLb);
     lb.querySelector(".lb-prev").addEventListener("click", () => step(-1));
     lb.querySelector(".lb-next").addEventListener("click", () => step(1));
@@ -168,75 +124,126 @@
     });
   }
 
-  /* ---------------- Contact form (about page) ---------------- */
-  const form = $("#contact-form");
-  if (form) {
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      const d = new FormData(form);
-      const body = encodeURIComponent(`${d.get("message")}\n\n${d.get("name")} (${d.get("email")})`);
-      window.location.href = `mailto:${window.PRINT_ORDER_EMAIL || "hello@example.com"}?subject=${encodeURIComponent("Hello from the website")}&body=${body}`;
-      $("#form-note").textContent = "Thanks! Your mail app should open now.";
-    });
-  }
-
-  /* ---------------- Prints shop (prints page) ---------------- */
-  const shop = $("#shop");
-  if (shop) {
-    const prints = window.PRINTS || [];
-    const SIZES_P = window.PRINT_SIZES || [];
-    const UP = window.SIGNED_UPCHARGE || 0;
-    prints.forEach((pr, i) => {
-      const sizes = pr.sizes || SIZES_P;
-      const card = document.createElement("article");
-      card.className = "print-card";
-      const opts = sizes.map((s, j) => `<option value="${j}">${s.label} &mdash; $${s.price}</option>`).join("");
-      card.innerHTML = `
-        <div class="print-img"><img src="${pr.img}" alt="${pr.title}" loading="lazy"><span class="price-tag mono">From $${Math.min(...sizes.map(s => s.price))}</span></div>
-        <div class="print-body">
-          <h3>${pr.title}</h3>
-          <p class="edition mono">${pr.edition} &middot; numbered</p>
-          <label class="sr-only" for="size-${i}">Size</label>
-          <select id="size-${i}">${opts}</select>
-          <div class="sign-toggle mono" role="radiogroup" aria-label="Signature">
-            <label><input type="radio" name="sign-${i}" value="unsigned" checked><span>Unsigned</span></label>
-            <label><input type="radio" name="sign-${i}" value="signed"><span>Signed +$${UP}</span></label>
-          </div>
-          <div class="print-buy">
-            <span class="total"></span>
-            <span class="ship mono"></span>
-            <a class="btn buy-btn" href="#">Buy print</a>
-          </div>
-        </div>`;
-      const sel = card.querySelector("select");
-      const btn = card.querySelector(".buy-btn");
-      const total = card.querySelector(".total");
+  /* ---------------- Prints catalog ---------------- */
+  const catalog = $("#catalog");
+  if (catalog && window.PRINTS) {
+    const sizes = window.PRINT_SIZES, up = window.SIGNED_UPCHARGE || 0;
+    window.PRINTS.forEach((pr, k) => {
+      const ph = byNo(pr.photo) || {};
+      const title = ph.caption || pr.photo;
+      const lot = document.createElement("article");
+      lot.className = "lot";
+      const name = "p" + k;
+      lot.innerHTML =
+        '<div class="mat"><img src="' + ph.src + '" width="' + ph.w + '" height="' + ph.h + '" loading="lazy" alt="' + title + '"></div>' +
+        '<div class="lot-info">' +
+          '<span class="no small">Print ' + String(k + 1).padStart(2, "0") + '</span>' +
+          '<h2>' + title + '</h2>' +
+          '<p class="edition small">' + pr.edition + ' · Archival paper · Uncropped</p>' +
+          '<div class="field"><span class="small">Size</span><div class="sizes">' +
+            sizes.map((s, j) => '<label><input type="radio" name="' + name + 's" value="' + j + '"' + (j === 1 ? " checked" : "") + '><span>' + s.label + '</span></label>').join("") +
+          '</div></div>' +
+          '<div class="field"><span class="small">Finish</span><div class="sign">' +
+            '<label><input type="radio" name="' + name + 'g" value="0" checked><span>Unsigned</span></label>' +
+            '<label><input type="radio" name="' + name + 'g" value="1"><span>Signed +$' + up + '</span></label>' +
+          '</div></div>' +
+          '<div class="buy"><span class="total"></span><span class="ship small"></span><a class="btn" href="#">Order print</a></div>' +
+        '</div>';
+      catalog.appendChild(lot);
       const update = () => {
-        const s = sizes[sel.value];
-        const signed = card.querySelector(`input[name="sign-${i}"]:checked`).value === "signed";
-        const ship = s.shipping || 0;
-        total.textContent = `$${s.price + (signed ? UP : 0)}`;
-        card.querySelector(".ship").textContent = ship ? `+ $${ship} shipping` : "";
-        const url = s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"];
-        if (url) { btn.href = url; btn.textContent = "Buy print"; }
-        else {
-          const what = `${pr.title} (${s.label}, ${signed ? "signed" : "unsigned"}, $${s.price + (signed ? UP : 0) + ship} incl. shipping)`;
-          btn.href = `mailto:${window.PRINT_ORDER_EMAIL}?subject=${encodeURIComponent(`Print order: ${what}`)}`;
-          btn.textContent = "Order print";
+        const j = +lot.querySelector('input[name="' + name + 's"]:checked').value;
+        const signed = lot.querySelector('input[name="' + name + 'g"]:checked').value === "1";
+        const s = sizes[j];
+        lot.querySelector(".total").textContent = "$" + (s.price + (signed ? up : 0));
+        lot.querySelector(".ship").textContent = "+ $" + s.shipping + " shipping";
+        const btn = lot.querySelector(".btn");
+        if (s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"]) {
+          btn.href = s.checkoutUrl[signed ? "signed" : "unsigned"];
+        } else {
+          const subj = "Print order: " + title + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
+          btn.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
         }
       };
-      card.addEventListener("change", update);
+      lot.addEventListener("change", update);
       update();
-      shop.appendChild(card);
     });
   }
 
-  /* ---------------- Instagram + footer year ---------------- */
-  const ig = (window.INSTAGRAM || "").replace(/^@/, "");
-  document.querySelectorAll(".ig-link").forEach(l => {
-    if (!ig) { l.style.display = "none"; return; }
-    l.href = `https://www.instagram.com/${ig}/`;
-    if (l.classList.contains("ig-handle")) l.textContent = `@${ig}`;
+  /* ---------------- Sets, hung in a room ---------------- */
+  const setsEl = $("#sets");
+  if (setsEl && window.SETS) {
+    const frameHTML = (p, outerH) => {
+      const ar = p.w / p.h;
+      const m = outerH * 0.11;            // mat
+      const b = Math.max(0.35, outerH * 0.025); // moulding
+      const imgH = outerH - 2 * (m + b);
+      return '<div class="frame" style="--m:' + m.toFixed(2) + 'cqw;--b:' + b.toFixed(2) + 'cqw">' +
+        '<img src="' + p.thumb + '" alt="' + p.caption + '" style="height:' + imgH.toFixed(2) + 'cqw;width:' + (imgH * ar).toFixed(2) + 'cqw"></div>';
+    };
+    const hang = (layout, ps) => {
+      const g = 1.8;
+      if (layout === "salon") {
+        const H = 27, h = (H - g) / 2;
+        return '<div class="col">' + frameHTML(ps[1], h) + frameHTML(ps[2], h) + '</div>' +
+          frameHTML(ps[0], H) +
+          '<div class="col">' + frameHTML(ps[3], h) + frameHTML(ps[4], h) + '</div>';
+      }
+      if (layout === "grid") {
+        const h = 14;
+        return '<div class="col">' + frameHTML(ps[0], h) + frameHTML(ps[2], h) + '</div>' +
+          '<div class="col">' + frameHTML(ps[1], h) + frameHTML(ps[3], h) + '</div>';
+      }
+      return ps.map(p => frameHTML(p, 20)).join("");  // row
+    };
+    const furniture = {
+      sofa: '<div class="sofa"><i class="back"></i><i class="seat"></i><i class="arm l"></i><i class="arm r"></i><i class="leg l"></i><i class="leg r"></i></div>' +
+            '<div class="plant r"><i class="pot"></i><i class="leaf a"></i><i class="leaf b"></i><i class="leaf c"></i><i class="leaf d"></i></div>',
+      console: '<div class="console"><i class="top"></i><i class="leg l"></i><i class="leg r"></i><i class="shelf"></i></div>' +
+               '<div class="lamp"><i class="shade"></i><i class="stem"></i><i class="base"></i></div><div class="vase"></div>',
+      bench: '<div class="bench"><i class="top"></i><i class="leg l"></i><i class="leg r"></i></div>' +
+             '<div class="books"><i></i><i></i><i></i></div>' +
+             '<div class="plant l tall"><i class="pot"></i><i class="leaf a"></i><i class="leaf b"></i><i class="leaf c"></i><i class="leaf d"></i></div>'
+    };
+    window.SETS.forEach((s, k) => {
+      const ps = s.photos.map(byNo).filter(Boolean);
+      const sec = document.createElement("section");
+      sec.className = "set";
+      sec.innerHTML =
+        '<div class="set-head"><span class="small">Set ' + String(k + 1).padStart(2, "0") + ' · ' + ps.length + ' prints</span>' +
+          '<h2>' + s.title + '</h2></div>' +
+        '<div class="room f-' + s.furniture + '" style="--wallc:' + s.wall + '">' +
+          '<div class="hang ' + s.layout + '">' + hang(s.layout, ps) + '</div>' +
+          '<div class="floor"></div>' + furniture[s.furniture] +
+        '</div>' +
+        '<div class="set-foot"><p class="small">' + ps.map(p => p.caption).join(" · ") + '</p>' +
+          '<a class="btn" href="mailto:' + window.PRINT_ORDER_EMAIL + '?subject=' + encodeURIComponent("Set enquiry: " + s.title) + '">Ask about this set</a></div>';
+      setsEl.appendChild(sec);
+    });
+    const finish = $(".finish");
+    if (finish) finish.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      finish.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+      setsEl.dataset.frame = b.dataset.frame;
+    });
+  }
+
+  /* ---------------- Contact form (opens the visitor's mail app) ---------------- */
+  const form = $("#contact-form");
+  if (form) form.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const body = d.get("message") + "\n\n" + d.get("name") + " (" + d.get("email") + ")";
+    location.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent("Hello from " + d.get("name")) + "&body=" + encodeURIComponent(body);
+    $("#form-note").textContent = "Opening your mail app…";
+  });
+
+  /* ---------------- Instagram + year ---------------- */
+  const ig = window.INSTAGRAM;
+  document.querySelectorAll(".ig-link").forEach(a => {
+    if (!ig) { a.remove(); return; }
+    a.href = "https://www.instagram.com/" + ig + "/";
+    if (a.classList.contains("ig-handle")) a.textContent = "@" + ig;
   });
   const y = $("#year");
   if (y) y.textContent = new Date().getFullYear();

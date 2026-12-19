@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sets — Leewardgrain</title>
+  <meta name="description" content="Curated sets of Leewardgrain photographs, shown framed on a wall.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="logo">Leeward<i>.</i>grain</a>
+    <nav>
+      <a href="/">Work</a>
+      <a href="sets.html" aria-current="page">Sets</a>
+      <a href="prints.html">Prints</a>
+      <a href="about.html">About</a>
+      <a href="#" class="ig-link nav-ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <h1>Sets</h1>
+      <p>Photographs that belong together, framed, matted and hung the way they might live in your home.</p>
+    </section>
+    <div class="finish small" aria-label="Frame finish">
+      <span>Frame</span>
+      <button class="active" data-frame="black">Black</button>
+      <button data-frame="oak">Oak</button>
+      <button data-frame="white">White</button>
+    </div>
+    <div class="sets" id="sets" data-frame="black"></div>
+  </main>
+
+  <footer class="footer small">
+    <p>&copy; <span id="year"></span> Leewardgrain</p>
+    <p><a href="/">Work</a> · <a href="prints.html">Prints</a> · <a href="about.html">About</a> · <a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
+  </footer>
+  <script src="photos.js"></script>
+  <script src="prints.js"></script>
+  <script src="sets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

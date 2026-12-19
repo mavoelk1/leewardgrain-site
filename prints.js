@@ -1,4 +1,4 @@
-// Prints for sale.
+// Prints for sale. `photo` is the photo number (images/full/NNN.jpg); its title comes from photos.js.
 // PRINT_SIZES applies to every print. US shipping is charged separately per size.
 // Prices set to ~1/3 of the cost-based estimate below at the owner's request.
 // Pricing basis (Dec 2026): archival lab print + rigid mailer/flat box + USPS Ground Advantage.
@@ -17,10 +17,10 @@ window.PRINT_SIZES = [
 window.SIGNED_UPCHARGE = 3;
 
 window.PRINTS = [
-  { title: "Lawson Under Fuji",       img: "images/thumb/006.jpg", edition: "Edition of 50" },
-  { title: "Vernazza",                img: "images/thumb/084.jpg", edition: "Edition of 50" },
-  { title: "The Light",               img: "images/thumb/019.jpg", edition: "Edition of 25" },
-  { title: "Gondolas",                img: "images/thumb/097.jpg", edition: "Edition of 50" }
+  { photo: "006", edition: "Edition of 50" },
+  { photo: "084", edition: "Edition of 50" },
+  { photo: "019", edition: "Edition of 25" },
+  { photo: "097", edition: "Edition of 50" }
 ];
 window.PRINT_ORDER_EMAIL = "hello@example.com";
 
