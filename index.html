@@ -10,94 +10,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="film.css">
 </head>
-<body>
+<body class="home">
   <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a href="#top" class="logo">leeward<span>·</span>grain</a>
+    <a href="/" class="logo">leeward<span>·</span>grain</a>
     <nav>
-      <a href="#work">Work</a>
-      <a href="#prints">Prints</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+      <a href="/" aria-current="page">Work</a>
+      <a href="prints.html">Prints</a>
+      <a href="about.html">About</a>
       <a href="#" class="ig-link nav-ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
     </nav>
   </header>
 
-  <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-text">
-        <p class="mono eyebrow">35mm · Street &amp; travel</p>
-        <h1>Quiet streets,<br><em>caught on film.</em></h1>
-        <p class="lede">Everyday corners, late trains and soft evening light, shot on 35mm film. Selected frames are available as archival prints, signed or unsigned.</p>
-        <div class="hero-actions">
-          <a href="#work" class="btn">View the work</a>
-          <a href="#prints" class="btn btn-ghost">Shop prints</a>
-        </div>
-      </div>
-      <figure class="frame hero-frame">
-        <div class="edge mono"><span>LEEWARD·GRAIN 400</span><span>▸ 01A</span></div>
-        <img src="images/full/006.jpg" alt="Lawson convenience store at dusk with Mount Fuji behind" width="2000" height="1333">
-        <div class="edge mono"><span>01</span><span>02 ▸</span></div>
-      </figure>
-    </section>
-
-    <!-- WORK -->
-    <section id="work" class="section">
-      <div class="section-head">
-        <h2><span class="mono num">01</span> The work</h2>
-        <div class="filters mono" role="tablist" aria-label="Filter photos"></div>
-      </div>
-      <div class="gallery" id="gallery"></div>
-    </section>
-
-    <!-- PRINTS -->
-    <section id="prints" class="section prints">
-      <div class="section-head">
-        <h2><span class="mono num">02</span> Prints</h2>
-        <p class="mono note">Archival paper · up to 13×19" · signed +$3 · US shipping from $7</p>
-      </div>
-      <div class="shop" id="shop"></div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="about" class="section about">
-      <figure class="frame about-frame">
-        <img src="images/about.jpg" alt="Mark holding a Canon film camera up to his eye">
-        <figcaption class="mono">Behind the lens</figcaption>
-      </figure>
-      <div class="about-text">
-        <h2><span class="mono num">03</span> About</h2>
-        <p class="big">I photograph the in-between moments of a place: the shop with its shutters half down, the empty train carriage, the crossing sign in the afternoon sun.</p>
-        <p>Everything here is shot on film and scanned by hand, grain and all. Favourite frames are printed in small, numbered editions (signed if you like) so they can live somewhere other than a phone screen.</p>
-        <ul class="stats mono">
-          <li><strong>35mm</strong><span>Film only</span></li>
-          <li><strong>13×19"</strong><span>Largest print</span></li>
-          <li><strong>∞</strong><span>Rolls to go</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section contact">
-      <div class="contact-inner">
-        <h2>Say hello.</h2>
-        <p>Questions about a print, shipping or licensing? Drop me a line, or find me on <a href="#" class="ig-link ig-inline" target="_blank" rel="noopener">Instagram</a>.</p>
-        <form class="contact-form" id="contact-form">
-          <label><span class="mono">Name</span><input name="name" required></label>
-          <label><span class="mono">Email</span><input name="email" type="email" required></label>
-          <label class="full"><span class="mono">Message</span><textarea name="message" rows="4" required></textarea></label>
-          <button type="submit" class="btn">Send message</button>
-          <p class="form-note mono" id="form-note" role="status"></p>
-        </form>
-      </div>
-    </section>
+  <main>
+    <div class="intro">
+      <p class="intro-line">Quiet streets, <em>caught on 35mm film.</em></p>
+      <div class="filters mono" role="tablist" aria-label="Filter photos"></div>
+    </div>
+    <div class="mosaic" id="gallery" aria-label="All photographs"></div>
   </main>
 
   <footer class="footer mono">
     <p>&copy; <span id="year"></span> Leewardgrain</p>
-    <p class="social"><a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
+    <p class="social"><a href="prints.html">Prints</a> · <a href="about.html">About</a> · <a href="#" class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a></p>
   </footer>
 
   <!-- LIGHTBOX -->
