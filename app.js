@@ -161,6 +161,7 @@
       project(+c.dataset.i);
     });
     screen.addEventListener("click", () => { if (current >= 0) openLb(current); });
+    $("#sc-order").addEventListener("click", () => { if (current >= 0) openLb(current); });
     window.addEventListener("resize", measure);
     window.addEventListener("load", measure);
     measure();
@@ -193,6 +194,34 @@
     $("#lb-cap").textContent = p.caption;
     const pos = $("#lb-pos");
     if (pos) pos.textContent = (lbIndex + 1) + " / " + shown.length;
+    updateOrder();
+  }
+  // Order panel inside the lightbox: every photo can be ordered as a print.
+  const order = $("#lb-order");
+  if (order && window.PRINT_SIZES) {
+    const sizes = window.PRINT_SIZES, up = window.SIGNED_UPCHARGE || 0;
+    order.innerHTML =
+      '<div class="field"><span class="small">Size</span><div class="sizes">' +
+        sizes.map((s, j) => '<label><input type="radio" name="lbs" value="' + j + '"' + (j === 1 ? " checked" : "") + '><span>' + s.label + '</span></label>').join("") +
+      '</div></div>' +
+      '<div class="field"><span class="small">Finish</span><div class="sign">' +
+        '<label><input type="radio" name="lbg" value="0" checked><span>Unsigned</span></label>' +
+        '<label><input type="radio" name="lbg" value="1"><span>Signed +$' + up + '</span></label>' +
+      '</div></div>' +
+      '<div class="buy"><span class="total"></span><span class="ship small"></span><a class="btn" href="#">Order this print</a></div>';
+    order.addEventListener("change", updateOrder);
+    order.addEventListener("submit", e => e.preventDefault());
+  }
+  function updateOrder() {
+    if (!order || !window.PRINT_SIZES || !shown[lbIndex]) return;
+    const sizes = window.PRINT_SIZES, up = window.SIGNED_UPCHARGE || 0;
+    const s = sizes[+order.querySelector('input[name="lbs"]:checked').value];
+    const signed = order.querySelector('input[name="lbg"]:checked').value === "1";
+    const title = shown[lbIndex].caption;
+    order.querySelector(".total").textContent = "$" + (s.price + (signed ? up : 0));
+    order.querySelector(".ship").textContent = "+ $" + s.shipping + " shipping";
+    const subj = "Print order: " + title + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
+    order.querySelector(".btn").href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
   }
   function openLb(i) { lbIndex = i; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; }
   function closeLb() { lb.hidden = true; document.body.style.overflow = ""; }
