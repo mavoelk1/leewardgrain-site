@@ -120,7 +120,6 @@
       next.onload = () => { next.classList.add("show"); imgs[front].classList.remove("show"); front = 1 - front; };
       next.src = p.src;
       next.alt = p.caption;
-      $("#sc-title").textContent = p.caption;
       $("#sc-frame").textContent = "Frame " + (i + 1) + " / " + PHOTOS.length;
       track.querySelectorAll(".cell.on").forEach(c => c.classList.remove("on"));
       track.querySelectorAll('.cell[data-i="' + i + '"]').forEach(c => c.classList.add("on"));
@@ -160,8 +159,9 @@
       track.style.transform = "translate3d(" + (-x) + "px,0,0)";
       project(+c.dataset.i);
     });
-    screen.addEventListener("click", () => { if (current >= 0) openLb(current); });
-    $("#sc-order").addEventListener("click", () => { if (current >= 0) openLb(current); });
+    const openAll = i => { shown = PHOTOS; openLb(i); };
+    screen.addEventListener("click", () => { if (current >= 0) openAll(current); });
+    $("#sc-order").addEventListener("click", () => { if (current >= 0) openAll(current); });
     window.addEventListener("resize", measure);
     window.addEventListener("load", measure);
     measure();
@@ -171,6 +171,30 @@
     // Rolls: one strip per subject, scrolled by hand.
     const rolls = $("#rolls");
     const cats = window.CATEGORY_ORDER || [...new Set(PHOTOS.map(p => p.category))];
+
+    // Subjects: click one to see every photo in it on a contact sheet.
+    const sheet = $("#sheet"), grid = $("#sheet-grid");
+    let sheetList = [];
+    function openSheet(cat) {
+      sheetList = PHOTOS.filter(p => p.category === cat);
+      $("#sheet-title").textContent = cat;
+      $("#sheet-count").textContent = "Roll " + String(cats.indexOf(cat) + 1).padStart(2, "0") + " \u25B8 " + sheetList.length + " photographs";
+      grid.innerHTML = sheetList.map((p, i) =>
+        '<button class="sheet-item" data-i="' + i + '"><img src="' + p.thumb + '" width="' + p.w + '" height="' + p.h + '" alt="' + p.caption + '" loading="lazy"></button>').join("");
+      sheet.hidden = false; sheet.scrollTop = 0; document.body.style.overflow = "hidden";
+      sheet.querySelector(".sheet-close").focus();
+    }
+    function closeSheet() { sheet.hidden = true; document.body.style.overflow = ""; }
+    grid.addEventListener("click", e => {
+      const b = e.target.closest(".sheet-item");
+      if (b) { shown = sheetList; openLb(+b.dataset.i); }
+    });
+    sheet.querySelector(".sheet-close").addEventListener("click", closeSheet);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && lb.hidden && !sheet.hidden) closeSheet(); });
+    const subjects = $("#subjects");
+    subjects.innerHTML = '<span class="small">Browse by subject</span>' + cats.map(c =>
+      '<button data-cat="' + c + '">' + c + ' <sup>' + PHOTOS.filter(p => p.category === c).length + '</sup></button>').join("");
+    subjects.addEventListener("click", e => { const b = e.target.closest("button"); if (b) openSheet(b.dataset.cat); });
     cats.forEach((cat, k) => {
       const list = PHOTOS.map((p, i) => [p, i]).filter(([p]) => p.category === cat);
       const roll = document.createElement("div");
@@ -179,8 +203,10 @@
         '<div class="strip manual"><div class="track">' + list.map(([p, i], n) => frameHTML(p, i, n + 1)).join("") + '</div></div>';
       roll.querySelector(".track").addEventListener("click", e => {
         const c = e.target.closest(".cell");
-        if (c) openLb(+c.dataset.i);
+        if (c) openAll(+c.dataset.i);
       });
+      roll.querySelector("h2").addEventListener("click", () => openSheet(cat));
+      roll.querySelector("h2").title = "See all " + cat;
       rolls.appendChild(roll);
     });
   }
@@ -191,7 +217,7 @@
     const p = shown[lbIndex];
     $("#lb-img").src = p.src;
     $("#lb-img").alt = p.caption;
-    $("#lb-cap").textContent = p.caption;
+    const cap = $("#lb-cap"); if (cap) cap.textContent = p.caption;
     const pos = $("#lb-pos");
     if (pos) pos.textContent = (lbIndex + 1) + " / " + shown.length;
     updateOrder();
@@ -217,14 +243,14 @@
     const sizes = window.PRINT_SIZES, up = window.SIGNED_UPCHARGE || 0;
     const s = sizes[+order.querySelector('input[name="lbs"]:checked').value];
     const signed = order.querySelector('input[name="lbg"]:checked').value === "1";
-    const title = shown[lbIndex].caption;
+    const title = "photo " + shown[lbIndex].src.match(/(\d+)\.jpg$/)[1];
     order.querySelector(".total").textContent = "$" + (s.price + (signed ? up : 0));
     order.querySelector(".ship").textContent = "+ $" + s.shipping + " shipping";
     const subj = "Print order: " + title + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
     order.querySelector(".btn").href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
   }
   function openLb(i) { lbIndex = i; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; }
-  function closeLb() { lb.hidden = true; document.body.style.overflow = ""; }
+  function closeLb() { lb.hidden = true; const sh = $("#sheet"); document.body.style.overflow = sh && !sh.hidden ? "hidden" : ""; }
   function step(d) { lbIndex = (lbIndex + d + shown.length) % shown.length; showLb(); }
   if (lb) {
     lb.querySelector(".lb-close").addEventListener("click", closeLb);
@@ -253,7 +279,7 @@
         '<div class="strip still lot-film"><div class="mat"><img src="' + ph.src + '" width="' + ph.w + '" height="' + ph.h + '" loading="lazy" alt="' + title + '"></div></div>' +
         '<div class="lot-info">' +
           '<span class="no small edge-label">LG 400 &#9656; ' + String(k + 1).padStart(2, "0") + 'A</span>' +
-          '<h2>' + title + '</h2>' +
+          
           '<p class="edition small">' + pr.edition + ' · Archival paper · Uncropped</p>' +
           '<div class="field"><span class="small">Size</span><div class="sizes">' +
             sizes.map((s, j) => '<label><input type="radio" name="' + name + 's" value="' + j + '"' + (j === 1 ? " checked" : "") + '><span>' + s.label + '</span></label>').join("") +
@@ -275,7 +301,7 @@
         if (s.checkoutUrl && s.checkoutUrl[signed ? "signed" : "unsigned"]) {
           btn.href = s.checkoutUrl[signed ? "signed" : "unsigned"];
         } else {
-          const subj = "Print order: " + title + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
+          const subj = "Print order: photo " + pr.photo + " (" + s.label + ", " + (signed ? "signed" : "unsigned") + ")";
           btn.href = "mailto:" + window.PRINT_ORDER_EMAIL + "?subject=" + encodeURIComponent(subj);
         }
       };
@@ -310,15 +336,6 @@
       }
       return ps.map(p => frameHTML(p, 20)).join("");  // row
     };
-    const furniture = {
-      sofa: '<div class="sofa"><i class="back"></i><i class="seat"></i><i class="arm l"></i><i class="arm r"></i><i class="leg l"></i><i class="leg r"></i></div>' +
-            '<div class="plant r"><i class="pot"></i><i class="leaf a"></i><i class="leaf b"></i><i class="leaf c"></i><i class="leaf d"></i></div>',
-      console: '<div class="console"><i class="top"></i><i class="leg l"></i><i class="leg r"></i><i class="shelf"></i></div>' +
-               '<div class="lamp"><i class="shade"></i><i class="stem"></i><i class="base"></i></div><div class="vase"></div>',
-      bench: '<div class="bench"><i class="top"></i><i class="leg l"></i><i class="leg r"></i></div>' +
-             '<div class="books"><i></i><i></i><i></i></div>' +
-             '<div class="plant l tall"><i class="pot"></i><i class="leaf a"></i><i class="leaf b"></i><i class="leaf c"></i><i class="leaf d"></i></div>'
-    };
     window.SETS.forEach((s, k) => {
       const ps = s.photos.map(byNo).filter(Boolean);
       const sec = document.createElement("section");
@@ -326,11 +343,11 @@
       sec.innerHTML =
         '<div class="set-head"><span class="small edge-label">Set ' + String(k + 1).padStart(2, "0") + ' &#9656; ' + ps.length + ' prints</span>' +
           '<h2>' + s.title + '</h2></div>' +
-        '<div class="strip still"><div class="room f-' + s.furniture + '" style="--wallc:' + s.wall + '">' +
+        '<div class="strip still"><div class="room" style="--wallc:' + s.wall + '">' +
           '<div class="hang ' + s.layout + '">' + hang(s.layout, ps) + '</div>' +
-          '<div class="floor"></div>' + furniture[s.furniture] +
+          (window.roomSVG ? window.roomSVG(s.furniture, s.wall, s.fabric) : '') +
         '</div></div>' +
-        '<div class="set-foot"><p class="small">' + ps.map(p => p.caption).join(" · ") + '</p>' +
+        '<div class="set-foot"><p class="small">' + s.photos.length + ' framed prints</p>' +
           '<a class="btn" href="mailto:' + window.PRINT_ORDER_EMAIL + '?subject=' + encodeURIComponent("Set enquiry: " + s.title) + '">Ask about this set</a></div>';
       setsEl.appendChild(sec);
     });
